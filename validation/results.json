@@ -1,0 +1,29 @@
+{
+  "seed": 1963,
+  "n_trajectories": 400,
+  "t_end": 20.0,
+  "rtol": 1e-10,
+  "atol": 1e-12,
+  "inequalities_tested": {
+    "V_bound": 1600,
+    "parabola": 375,
+    "energy": 400,
+    "energy_decay_regime": 105
+  },
+  "largest_relative_violation": {
+    "V_bound": 2.2346092420716554e-14,
+    "parabola": 5.793439673100471e-11,
+    "energy": 0.0
+  },
+  "all_inequalities_hold_within_tolerance": true,
+  "hopf_samples": 200,
+  "hopf_stable_below": 200,
+  "hopf_imaginary_at_threshold": 200,
+  "hopf_unstable_above": 200,
+  "origin_stable_iff_rho_lt_1": true,
+  "classical_hopf_threshold": 24.736842105263154,
+  "classical_hopf_threshold_minus_470_over_19": -3.552713678800501e-15,
+  "classical_max_re_eigenvalue_at_C_plus": 0.09395562396468593,
+  "classical_absorbing_level": 1540.2666666666667,
+  "classical_absorbing_radius": 39.24623124156849
+}
