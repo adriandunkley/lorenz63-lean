@@ -1,0 +1,12 @@
+{
+  "valid": true,
+  "document_id": "Lorenz63 manuscript v5 to reviewed v6",
+  "rubric_version": "HG2-1.0",
+  "scores": {
+    "baseline": 25,
+    "revision": 5
+  },
+  "gate_status": "PASS",
+  "errors": [],
+  "validation_limit": "Checks record integrity and arithmetic; does not assess prose, facts or authorship."
+}

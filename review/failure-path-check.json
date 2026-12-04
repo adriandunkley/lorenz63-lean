@@ -1,0 +1,8 @@
+{
+  "test": "Numerical validation must fail on an injected impossible V upper bound",
+  "injection": "An isolated temporary copy replaces the V envelope by -1, with a reduced sampling run. The repository source and saved normal results are unchanged.",
+  "exit_code": 1,
+  "all_checks_passed": false,
+  "stderr": "Numerical consistency check failed; see validation/results.json",
+  "expected_failure_observed": true
+}

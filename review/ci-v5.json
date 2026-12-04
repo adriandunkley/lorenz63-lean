@@ -1,0 +1,8 @@
+{
+  "workflow_url": "https://github.com/adriandunkley/lorenz63-lean/actions/runs/47292619383",
+  "head_sha": "6e7a35572a174b6e5e28839dcaf6fd1d3bc16329",
+  "status": "completed",
+  "conclusion": "success",
+  "source_version": "v5 original package",
+  "note": "GitHub CI independently built and audited the uploaded original proof and ran its validation scripts."
+}

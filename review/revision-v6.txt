@@ -1,0 +1,717 @@
+\title{Machine-checked well-posedness, dissipativity and the $470/19$ instability
+threshold of the Lorenz system in Lean~4}
+
+\author{Adrian Dunkley\thanks{Climate Studies Group Mona, Department of Physics,
+The University of the West Indies, Mona, Jamaica.
+Email: \texttt{adrian.dunkley@mymona.uwi.edu}.
+ORCID: \href{https://orcid.org/0009-0007-6108-8068}{0009-0007-6108-8068}.}}
+
+\date{December 2026}
+
+\hypersetup{
+  pdftitle={Machine-checked well-posedness, dissipativity and the 470/19 instability threshold of the Lorenz system in Lean 4},
+  pdfauthor={Adrian Dunkley},
+  pdfsubject={Formal proofs of classical Lorenz-system results},
+  pdfkeywords={Lorenz system, Lean 4, formal verification, dissipativity}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We formalize global forward well-posedness and dissipativity of the Lorenz system in
+Lean~4 with Mathlib. For every $\sigma,\beta>0$ and $\rho\in\R$, each initial state
+generates a unique forward solution. These solutions form a semiflow that depends
+continuously on the initial state. The function $V=x^2+y^2+(z-\rho-\sigma)^2$ satisfies
+$V(t)\le C_l+(V(0)-C_l)e^{-2lt}$, where
+$C_l=\beta^2(\rho+\sigma)^2/(4l(\beta-l))$ and
+$0<l\le\min(1,\sigma)$, $l<\beta$. Every strictly larger sublevel set absorbs bounded
+sets of initial states in finite time. When $l=1$ is admissible and $\beta\ge2$,
+$C_1$ is the smallest constant in $\dot V\le-2(V-C_1)$ for the chosen $V$.
+We also formalize forward invariance of $z\ge x^2/(2\sigma)$ for $\beta\le2\sigma$
+and initial states in that region, exponential convergence to the origin for
+$-1\le\rho<1$, and the classification of equilibria. For the convective equilibria
+with $\rho>1$ and $\sigma>\beta+1$, a Routh--Hurwitz argument gives linear stability
+below $\rho_H=\sigma(\sigma+\beta+3)/(\sigma-\beta-1)$, a purely imaginary eigenvalue
+pair at that threshold, and an unstable eigenvalue above it. At $\sigma=10$ and
+$\beta=8/3$, the threshold is $470/19$. The development contains 108 theorems in
+1{,}756 lines, with no unproved step or added axiom. These are formal proofs of
+classical analytic results; chaos and the nonlinear Hopf bifurcation are outside
+their scope.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Lorenz system; formal verification; Lean~4; Mathlib;
+dissipative dynamical systems; absorbing set; Routh--Hurwitz criterion.
+
+\noindent\textbf{MSC 2020:} 34A12, 34D45, 37C70, 68V20, 86A10.
+
+\section{Introduction}
+
+In 1963 Lorenz reduced Saltzman's equations for convection in a fluid layer heated from
+below to three ordinary differential equations~\cite{lorenz1963,saltzman1962},
+\begin{equation}\label{eq:lorenz}
+  \dot x=\sigma(y-x),\qquad \dot y=x(\rho-z)-y,\qquad \dot z=xy-\beta z ,
+\end{equation}
+and reported irregular numerical trajectories at $\sigma=10$, $\rho=28$,
+$\beta=8/3$. Equilibrium and invariant-axis solutions also exist at those parameters.
+The same paper contains the analytic results examined here. Lorenz observed that trajectories enter a bounded region and stay
+there, that volumes in phase space contract at the constant rate $\sigma+1+\beta$, that
+the state of no convection is stable for $\rho<1$, and that the two states of steady
+convection become unstable when $\rho$ exceeds
+$\sigma(\sigma+\beta+3)/(\sigma-\beta-1)$, which equals $470/19\approx 24.74$ for his
+parameter values.
+
+Global existence requires an argument beyond local solution theory. The right side of~\eqref{eq:lorenz} is
+quadratic, so it is neither bounded nor globally Lipschitz, and the Picard--Lindel\"of
+theorem gives only local solutions; the scalar equation $\dot x=x^2$ reaches infinity
+in finite time. A decreasing quadratic function bounds the solution wherever it exists. A
+continuation argument is then needed to extend that solution to all forward times.
+We make that argument explicit with a smooth cut-off and a barrier estimate. In our
+development the algebra that textbooks display takes a few lines of Lean per identity.
+Existence, with the uniqueness and semiflow statements that depend on it, takes 420 of
+the 1{,}756 lines.
+
+The dissipation estimate holds for every real $\rho$, including negative values.
+The bound on the rest-state energy holds for $\rho\ge-1$ without a sign condition
+on $\beta$; exponential convergence requires $\beta>0$ and $\rho<1$.
+
+\paragraph{What is formalized.}
+We work in Lean~4~\cite{lean4} with Mathlib~\cite{mathlib}. The parameters satisfy
+$\sigma,\beta>0$ unless stated otherwise, and $\rho$ is any real number. The development
+proves the following.
+\begin{enumerate}
+  \item \emph{Global well-posedness.} Every initial state has a unique forward solution;
+  the solutions form a semiflow that depends continuously on the initial state
+  (Theorem~\ref{thm:main}).
+  \item \emph{Dissipativity.} A one-parameter family of exponential estimates gives
+  uniform entry times into $\{V\le C_l+\varepsilon\}$ for bounded initial sets and
+  $\varepsilon>0$. The constant at $l=1$, when admissible, is optimal for the chosen
+  function if $\beta\ge2$
+  (Theorem~\ref{thm:main}, Corollary~\ref{cor:absorb}, Proposition~\ref{prop:identity}).
+  \item \emph{Localization and stability.} The parabolic bound $z\ge x^2/(2\sigma)$ for
+  $\beta\le 2\sigma$ (Theorem~\ref{thm:parabola}) and exponential convergence to the
+  rest state for $-1\le\rho<1$ (Theorem~\ref{thm:origin}).
+  \item \emph{Equilibria and linear stability.} The classification of equilibria
+  (Theorem~\ref{thm:equilibria}) and the location of all eigenvalues of the
+  linearization relative to the imaginary axis, including the threshold $470/19$
+  (Theorem~\ref{thm:linear}).
+\end{enumerate}
+No theorem here is new mathematics. Each statement has now been checked by the Lean
+kernel under exactly the hypotheses printed beside it, and other formal developments
+can build on it.
+
+\paragraph{Choice of target.}
+The Lorenz system combines polynomial algebra with a continuation argument that can
+be reused in other dynamical systems. Physlib~\cite{physlib,toobysmith2024}, a community
+library of formalized physics, identifies solution theory among the dependencies of
+its simple-pendulum work. Our Banach-space transfer lemma
+(Lemma~\ref{lem:uniform}) exposes an existing Mathlib manifold theorem in the language
+of normed spaces. Applying it to another model still requires a suitable uniform
+local-existence argument.
+
+\paragraph{Related formal work.}
+Tucker's computer-assisted proof establishes the Lorenz attractor~\cite{tucker2002}.
+Immler~\cite{immler2018} verifies the rigorous numerical part in Isabelle/HOL,
+including an ODE solver and Poincar\'e-map computations for the classical parameter
+values. The present development provides parametric analytic estimates that complement
+those validated numerical computations. In Lean~4, Wang, Mischaikow and
+Gameiro~\cite{wang2026}, Theorem~5.4, certify a local analytic Lorenz solution through
+$(1,0,0)$ on a specified interval, with uniqueness in a certified trajectory ball.
+Here existence and uniqueness hold for every initial state and all forward time when
+$\sigma,\beta>0$.
+
+Doll and Shames~\cite{dollshames2026} formalize general Lyapunov and input-output
+stability theory. Cassie's library~\cite{cassie2026} proves general stability and
+decay results for curves assumed to solve an ODE; it does not establish existence or
+uniqueness for a particular field. This development supplies those solution theorems
+for the Lorenz field and then derives its dissipation and eigenvalue estimates.
+These comparisons describe the contribution relative to the cited work. They do not
+establish an exhaustive priority claim across proof assistants.
+
+\paragraph{How to read this paper.}
+Section~\ref{sec:results} states the theorems in ordinary mathematical language and
+names the Lean declaration behind each. Section~\ref{sec:proofs} gives the proofs at
+the level of a third-year undergraduate course, and a reader who wants only the
+mathematics can stop there. Sections~\ref{sec:formal} and~\ref{sec:validation} are for
+the reader who wants to know how far to trust the result.
+Section~\ref{sec:discussion} lists what we did not prove.
+
+\section{Statement of results}\label{sec:results}
+
+Write $u=(x,y,z)\in\R^3$ and let $F(u)$ be the right side of~\eqref{eq:lorenz}. A
+\emph{forward solution} is a curve $\gamma:[0,\infty)\to\R^3$ that is differentiable
+with $\gamma'(t)=F(\gamma(t))$ for all $t\ge 0$, the derivative at $t=0$ being
+one-sided. Let
+\begin{equation}\label{eq:V}
+  V(u)=x^2+y^2+(z-\rho-\sigma)^2,\qquad
+  C_l=\frac{\beta^2(\rho+\sigma)^2}{4\,l\,(\beta-l)} .
+\end{equation}
+We say that a rate $l$ is \emph{admissible} if $0<l\le\min(1,\sigma)$ and $l<\beta$.
+The rate $l_0=\min(1,\sigma,\beta/2)$ is admissible for all $\sigma,\beta>0$.
+Distances in Theorem~\ref{thm:main}(d) use the maximum norm of the product space.
+The balls described by $V$ use Euclidean distance to $(0,0,\rho+\sigma)$.
+
+\begin{theorem}[Well-posedness and dissipation]\label{thm:main}
+Let $\sigma,\beta>0$ and $\rho\in\R$. For every $u_0\in\R^3$:
+\begin{enumerate}
+  \item[(a)] there is a forward solution $\gamma$ with $\gamma(0)=u_0$;
+  \item[(b)] any other forward solution starting at $u_0$ equals $\gamma$ on
+  $[0,\infty)$, and two solutions on a finite interval $[0,T]$ with the same initial
+  state agree on $[0,T]$;
+  \item[(c)] for every admissible rate $l$ and every $t\ge 0$,
+  \begin{equation}\label{eq:estimate}
+    V(\gamma(t))\le C_l+\bigl(V(u_0)-C_l\bigr)e^{-2lt};
+  \end{equation}
+  \item[(d)] the maps $\Phi_t:u_0\mapsto\gamma(t)$ satisfy $\Phi_0=\mathrm{id}$ and
+  $\Phi_{s+t}=\Phi_s\circ\Phi_t$ for $s,t\ge 0$, and for each $c\ge C_{l_0}$ there is a
+  constant $K$ such that
+  $\lVert\Phi_t u-\Phi_t v\rVert\le\lVert u-v\rVert e^{Kt}$ whenever $V(u),V(v)\le c$
+  and $t\ge 0$.
+\end{enumerate}
+\end{theorem}
+
+\leanline{\lean{lorenz\_wellposed\_dissipative} for (a)--(c), with
+\lean{SolvesOn.eqOn} for the finite interval; \lean{flow\_zero}, \lean{flow\_add} and
+\lean{exists\_dist\_flow\_le} for (d).}
+
+\begin{corollary}[Absorbing ball]\label{cor:absorb}
+Let $l$ be admissible, $R\in\R$ and $\varepsilon>0$, and put
+$T_0=\max(R-C_l,0)/(2l\varepsilon)$. Every forward solution with $V(\gamma(0))\le R$
+satisfies $V(\gamma(t))\le C_l+\varepsilon$ for all $t\ge T_0$. Every sublevel set
+$\{V\le c\}$ with $c\ge C_l$ is forward invariant. For $\sigma=10$, $\rho=28$,
+$\beta=8/3$ and $l=1$,
+\[
+  x^2+y^2+(z-38)^2\le\frac{23104}{15}
+  +\Bigl(x_0^2+y_0^2+(z_0-38)^2-\frac{23104}{15}\Bigr)e^{-2t},
+\]
+Thus $\limsup_{t\to\infty}V(\gamma(t))\le23104/15$. The ball of radius
+$\sqrt{23104/15}\approx39.25$ about $(0,0,38)$ is forward invariant, and every
+strictly larger ball about that centre absorbs each bounded set of initial states
+in finite time. The displayed estimate alone does not give finite entry into the
+limiting ball itself.
+\end{corollary}
+
+\leanline{\lean{exists\_absorbing\_time}, \lean{V\_le\_of\_le},
+\lean{lorenz\_classical}.}
+
+\begin{proposition}[Exact dissipation identity and optimality]\label{prop:identity}
+Let $\dot V=\nabla V\cdot F$. For $l\ne 0$ and $\beta\ne l$, at every point of $\R^3$,
+\begin{equation}\label{eq:identity}
+  \dot V+2l\,(V-C_l)=-2(\sigma-l)x^2-2(1-l)y^2-2(\beta-l)(z-z_l)^2,\qquad
+  z_l=\frac{(\beta-2l)(\rho+\sigma)}{2(\beta-l)} .
+\end{equation}
+If $\beta\ge 2$ there is a point with $V=C_1$ and $\dot V=0$. Consequently no
+inequality $\dot V\le-2(V-c)$ with $c<C_1$ holds on all of $\R^3$.
+\end{proposition}
+
+\leanline{\lean{lieV\_identity}, \lean{exists\_lieV\_eq\_zero\_of\_V\_eq},
+\lean{not\_forall\_lieV\_le\_of\_lt}.}
+
+\begin{theorem}[Parabolic bound]\label{thm:parabola}
+Let $\sigma>0$ and $\beta\le 2\sigma$. Along every solution,
+\[
+  z(t)-\frac{x(t)^2}{2\sigma}\ \ge\ \Bigl(z(0)-\frac{x(0)^2}{2\sigma}\Bigr)e^{-\beta t}.
+\]
+The region $z\ge x^2/(2\sigma)$ is therefore forward invariant, and if also $\beta>0$
+then for each $\varepsilon>0$ every forward solution satisfies $z(t)\ge-\varepsilon$
+from some time on.
+\end{theorem}
+
+\leanline{\lean{parabola\_le\_of\_solvesOn}, \lean{parabola\_invariant},
+\lean{eventually\_neg\_le\_z}.}
+
+\begin{theorem}[The rest state below the onset of convection]\label{thm:origin}
+Let $\sigma>0$ and $\rho\ge-1$, and put $E=x^2/\sigma+y^2+z^2$ and
+$\mu=\min\bigl(\sigma(1-\rho),\,1-\rho,\,2\beta\bigr)$. Every solution satisfies
+$E(t)\le E(0)e^{-\mu t}$. If $\beta>0$ and $\rho<1$ then $\mu>0$ and every forward
+solution converges to the origin.
+\end{theorem}
+
+\leanline{\lean{energy\_le\_of\_solvesOn},
+\lean{IsForwardSolution.tendsto\_zero}.}
+
+\begin{theorem}[Equilibria, symmetry, invariant axis]\label{thm:equilibria}
+Let $\sigma\ne 0$ and $\beta>0$. Then $F(u)=0$ if and only if $u=0$ or $\rho>1$ and
+$u=C_\pm=(\pm q,\pm q,\rho-1)$ with $q=\sqrt{\beta(\rho-1)}$. For $\rho>1$ the points
+$0$, $C_+$, $C_-$ are distinct. The field commutes with $(x,y,z)\mapsto(-x,-y,z)$, which
+maps forward solutions to forward solutions, and $t\mapsto(0,0,z_0e^{-\beta t})$ is a
+forward solution for every $z_0$.
+\end{theorem}
+
+\leanline{\lean{field\_eq\_zero\_iff}, \lean{eqPlus\_ne\_eqMinus},
+\lean{field\_reflect}, \lean{IsForwardSolution.reflect}, \lean{isForwardSolution\_axis}.}
+
+\begin{theorem}[Linearization]\label{thm:linear}
+The field $F$ is Fr\'echet differentiable with derivative
+\[
+  J(u)=\begin{pmatrix}-\sigma&\sigma&0\\ \rho-z&-1&-x\\ y&x&-\beta\end{pmatrix},
+  \qquad \tr J(u)=-(\sigma+1+\beta),
+\]
+and $F(u+h)=F(u)+J(u)h+(0,-h_1h_3,h_1h_2)$ exactly. Call $\lambda\in\C$ an eigenvalue
+at $u$ if $\det(\lambda I-J(u))=0$.
+\begin{enumerate}
+  \item[(a)] $\det(\lambda I-J(0))=(\lambda+\beta)\bigl(\lambda^2+(\sigma+1)\lambda
+  +\sigma(1-\rho)\bigr)$. If $\sigma,\beta>0$ and $\rho<1$, every eigenvalue at $0$ has
+  negative real part. If $\sigma>0$ and $\rho>1$, there is a positive real eigenvalue.
+  \item[(b)] For $\beta\ge 0$ and $\rho\ge 1$,
+  $\det(\lambda I-J(C_\pm))=\lambda^3+(\sigma+\beta+1)\lambda^2+\beta(\sigma+\rho)\lambda
+  +2\sigma\beta(\rho-1)$.
+  \item[(c)] Let $\sigma,\beta>0$ and $\rho>1$. If
+  $2\sigma(\rho-1)<(\sigma+\beta+1)(\sigma+\rho)$, every eigenvalue at $C_\pm$ has
+  negative real part. If $2\sigma(\rho-1)>(\sigma+\beta+1)(\sigma+\rho)$, some
+  eigenvalue at $C_\pm$ has positive real part.
+  \item[(d)] Let $\beta>0$, $\sigma>\beta+1$ and
+  $\rho_H=\sigma(\sigma+\beta+3)/(\sigma-\beta-1)$. The first condition in (c) is
+  equivalent to $\rho<\rho_H$ and the second to $\rho>\rho_H$. At $\rho=\rho_H$ the
+  cubic factors as $(\lambda+\sigma+\beta+1)(\lambda^2+\beta(\sigma+\rho_H))$ and
+  $\pm i\sqrt{\beta(\sigma+\rho_H)}$ are eigenvalues at $C_\pm$. If instead
+  $\sigma,\beta>0$ and $\sigma\le\beta+1$, the first condition in (c) holds for all
+  $\rho\ge 0$.
+  \item[(e)] For $\sigma=10$ and $\beta=8/3$, $\rho_H=470/19$, and at $\rho=28$ the
+  linearization at $C_\pm$ has an eigenvalue with positive real part.
+\end{enumerate}
+\end{theorem}
+
+\leanline{\lean{hasFDerivAt\_field}, \lean{trace\_jacobian}, \lean{field\_add},
+\lean{charDet\_zero}, \lean{re\_neg\_of\_charDet\_zero\_eq\_zero},
+\lean{exists\_pos\_eigenvalue\_zero}, \lean{charDet\_eqPlus},
+\lean{re\_neg\_of\_charDet\_eqPlus\_eq\_zero}, \lean{exists\_re\_pos\_eigenvalue\_eqPlus},
+\lean{routhHurwitz\_iff\_lt\_hopfThreshold}, \lean{hopfThreshold\_lt\_iff},
+\lean{cubic\_hopf}, \lean{exists\_imaginary\_eigenvalue\_hopf},
+\lean{routhHurwitz\_of\_le}, \lean{hopfThreshold\_classical},
+\lean{exists\_re\_pos\_eigenvalue\_classical}, and the mirrored statements for $C_-$.}
+
+\begin{remark}
+Bounds of the form~\eqref{eq:estimate} are classical: see Sparrow~\cite{sparrow1982},
+Temam~\cite{temam1997} and Doering and Gibbon~\cite{doeringgibbon1995}, who also study
+other absorbing volumes; Giacomini and Neukirch~\cite{giacomini1997}
+obtain sharper localization by a different method. The formal statements differ from
+the usual textbook ones in two respects. They hold for every real $\rho$, including
+negative values, and they are uniform in a rate parameter $l$, which recovers the
+limiting ball of radius $|\rho+\sigma|$ at $l=\beta/2$ and radius
+$\beta|\rho+\sigma|/(2\sqrt{\beta-1})$ at $l=1$, whenever those rates are admissible. The unstable direction of Theorem~\ref{thm:linear}(c) requires an explicit
+construction of a root with positive real part.
+\end{remark}
+
+\section{Proofs}\label{sec:proofs}
+
+\subsection{A comparison lemma}
+
+\begin{lemma}\label{lem:comparison}
+Let $W$ be continuous on $[0,T]$ with a right derivative $W'$ on $[0,T)$, and suppose
+$W'(t)\le-l\,(W(t)-c)$ for real constants $l$ and $c$. Then
+$W(t)\le c+(W(0)-c)e^{-lt}$ on $[0,T]$. If the inequality on $W'$ is reversed, so is the
+conclusion.
+\end{lemma}
+
+\begin{proof}
+Put $G(t)=(W(t)-c)e^{lt}$. Its right derivative is $(W'+l(W-c))e^{lt}\le 0$. A
+continuous function with non-positive right derivative on $[0,T)$ does not exceed its
+initial value, so $G(t)\le G(0)=W(0)-c$; multiply by $e^{-lt}$. The reversed statement
+follows by applying this to $-W$ and $-c$.
+\end{proof}
+
+No sign is assumed for $l$ or $c$, and only right derivatives are used, which is the
+form in which Mathlib states its mean value inequalities.
+
+\leanline{\lean{le\_of\_deriv\_right\_le}, \lean{ge\_of\_deriv\_right\_ge}.}
+
+\subsection{The dissipation identity}
+
+Differentiating $V$ along~\eqref{eq:lorenz} gives
+\[
+  \dot V=2x\,\sigma(y-x)+2y\bigl(x(\rho-z)-y\bigr)+2(z-\rho-\sigma)(xy-\beta z).
+\]
+The cubic terms are $-2xyz$ from the second product and $+2xyz$ from the third, and
+they cancel. This cancellation removes the cubic growth terms: the
+nonlinear part of $F$ is $x\,(0,-z,y)$, which is perpendicular to $(x,y,z)$. It
+rotates the state about the $x$-axis and cannot change $x^2+y^2+z^2$. The terms in $xy$
+cancel as well because the centre of $V$ was placed at height $\rho+\sigma$, and what
+is left is
+\begin{equation}\label{eq:lieV}
+  \dot V=-2\sigma x^2-2y^2-2\beta z^2+2\beta(\rho+\sigma)z .
+\end{equation}
+Adding $2l(V-C_l)$ and completing the square in $z$ gives~\eqref{eq:identity}. For an
+admissible rate each coefficient on the right of~\eqref{eq:identity} is non-positive,
+so $\dot V\le-2l(V-C_l)$, and Lemma~\ref{lem:comparison} with $W=V\circ\gamma$
+yields~\eqref{eq:estimate} for any solution, on any interval where it exists.
+
+For the optimality statement take $x=0$, $z=z_1$ and
+$y=\sqrt{\beta z_1(\rho+\sigma-z_1)}$. The radicand equals
+$\beta^2(\beta-2)(\rho+\sigma)^2/(4(\beta-1)^2)$, which is non-negative when
+$\beta\ge 2$, and substituting into~\eqref{eq:V} and~\eqref{eq:lieV} gives $V=C_1$ and
+$\dot V=0$.
+
+The same pattern proves Theorems~\ref{thm:parabola} and~\ref{thm:origin}. For
+$Q=z-x^2/(2\sigma)$ one finds $\dot Q=-\beta Q+(1-\beta/(2\sigma))x^2\ge-\beta Q$ when
+$\beta\le 2\sigma$. For $E=x^2/\sigma+y^2+z^2$ one finds
+$\dot E=-2x^2+2(1+\rho)xy-2y^2-2\beta z^2$, and $2xy\le x^2+y^2$ with $1+\rho\ge 0$
+gives $\dot E\le-(1-\rho)(x^2+y^2)-2\beta z^2\le-\mu E$.
+
+\subsection{Global existence}
+
+The estimate~\eqref{eq:estimate} bounds solutions that exist. To produce a solution on
+$[0,\infty)$ we modify the field far from the origin, where the solution will never go.
+
+\paragraph{Step 1: a cut-off.}
+Let $\chi:\R\to[0,1]$ be smooth with $\chi(s)=0$ for $s\le 0$ and $\chi(s)=1$ for
+$s\ge 1$. For a level $c$ define $\tilde F_c(u)=\chi(c+1-V(u))\,F(u)$. Then
+$\tilde F_c=F$ on $\{V\le c\}$ and $\tilde F_c=0$ on $\{V\ge c+1\}$. Since
+$\{V\le c+1\}$ is bounded, $\tilde F_c$ is continuously differentiable with compact
+support, and is therefore bounded, say by $L>0$, and globally Lipschitz. The smooth cut-off gives the continuously differentiable field required by
+Lemma~\ref{lem:uniform}.
+
+\paragraph{Step 2: global solutions of the modified equation.}
+For a bounded Lipschitz field the Picard--Lindel\"of theorem gives, through every
+point, a solution on the interval $(-1/L,1/L)$. The length of this interval does not
+depend on the point.
+
+\begin{lemma}[Uniform local existence implies global existence]\label{lem:uniform}
+Let $v$ be a continuously differentiable vector field on a Banach space $X$ and suppose
+there is $\varepsilon>0$ such that through every point of $X$ there is a solution of
+$\dot u=v(u)$ on $(-\varepsilon,\varepsilon)$. Then through every point there is a
+solution defined on all of $\R$.
+\end{lemma}
+
+This is Lemma~9.15 of Lee~\cite{lee2012}: if the maximal interval of existence were
+bounded, a solution of length $\varepsilon$ started near its end would extend it.
+Mathlib proves it for manifolds without boundary; we transfer it to normed spaces
+(\lean{exists\_global\_of\_uniform}), where it can be used without manifold
+vocabulary. Hence $\dot u=\tilde F_c(u)$ has a
+solution $\gamma:\R\to\R^3$ through every $u_0$.
+
+\paragraph{Step 3: a barrier.}
+Choose $c=\max(V(u_0),C_{l_0})+1$, so that $V(u_0)\le c$ and $c>C_{l_0}$. We claim
+$V(\gamma(t))\le c$ for all $t\ge 0$. Mathlib's barrier lemma states that if $f(0)\le B(0)$
+and $f'(t)<B'(t)$ at every time where $f(t)=B(t)$, then $f\le B$. Take $f=V\circ\gamma$
+and $B\equiv c$. At a time with $V(\gamma(t))=c$ the cut-off factor is $1$, so
+$f'(t)=\dot V(\gamma(t))\le-2l_0(c-C_{l_0})<0=B'(t)$. The claim follows. Only the value
+of the derivative at the touching times is needed, so there is no bootstrap over a
+maximal time.
+
+\paragraph{Step 4: conclusion.}
+For $t\ge 0$ the curve stays in $\{V\le c\}$, where $\tilde F_c=F$. Thus
+$\gamma'(t)=F(\gamma(t))$ for all $t\ge 0$, which is Theorem~\ref{thm:main}(a). The
+derivative at $t=0$ is even two-sided.
+
+\subsection{Uniqueness, the semiflow and continuous dependence}
+
+Two solutions on $[0,T]$ with the same initial state both remain in
+$S=\{V\le\max(V(u_0),C_{l_0})\}$ by~\eqref{eq:estimate}. On $S$ the field coincides with
+a globally Lipschitz cut-off field, so it is Lipschitz there with some constant $K$,
+and Gr\"onwall's inequality gives
+$\lVert\gamma_1(t)-\gamma_2(t)\rVert\le\lVert\gamma_1(0)-\gamma_2(0)\rVert e^{Kt}=0$.
+The same inequality with different initial states in a forward-invariant sublevel set
+is part (d). Define $\Phi_t(u_0)=\gamma(t)$. The curve $\tau\mapsto\Phi_{\tau+t}(u_0)$
+is a forward solution starting at $\Phi_t(u_0)$, so by uniqueness it equals
+$\tau\mapsto\Phi_\tau(\Phi_t(u_0))$, which is the semigroup law.
+
+\subsection{Eigenvalues: the Routh--Hurwitz criterion in both directions}
+
+Expanding the determinant along the first row gives, at a general point,
+\[
+  \det(\lambda I-J)=(\lambda+\sigma)\bigl((\lambda+1)(\lambda+\beta)+x^2\bigr)
+  +\sigma\bigl(-(\rho-z)(\lambda+\beta)+xy\bigr),
+\]
+from which parts (a) and (b) of Theorem~\ref{thm:linear} follow by substitution.
+
+\begin{lemma}\label{lem:rh}
+Let $P(\lambda)=\lambda^3+a_2\lambda^2+a_1\lambda+a_0$ with $a_2,a_1>0$.
+\begin{enumerate}
+  \item[(i)] If $a_0>0$ and $a_0<a_2a_1$, every complex root of $P$ has negative real
+  part.
+  \item[(ii)] If $a_2a_1<a_0$, some complex root of $P$ has positive real part.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write a root as $\lambda=a+iw$ with $a,w$ real. The imaginary and real parts of
+$P(\lambda)=0$ are
+\[
+  w\,(3a^2-w^2+2a_2a+a_1)=0,\qquad a^3+a_2a^2+a_1a+a_0-(3a+a_2)\,w^2=0 .
+\]
+(i) Suppose $a\ge 0$. If $w=0$ the second equation reads $a^3+a_2a^2+a_1a+a_0=0$, which
+is impossible since the left side is at least $a_0>0$. If $w\ne 0$ then
+$w^2=3a^2+2a_2a+a_1$, and substituting into the second equation gives $g(a)=0$ with
+\[
+  g(a)=8a^3+8a_2a^2+2(a_2^2+a_1)\,a+(a_2a_1-a_0).
+\]
+For $a\ge 0$ every term is non-negative and the last is positive, a contradiction.
+
+(ii) Now $g(0)=a_2a_1-a_0<0$, and $g(M)\ge 0$ for
+$M=(a_0-a_2a_1)/(2(a_2^2+a_1))>0$. By the intermediate value theorem $g(a)=0$ for some
+$a\in(0,M]$. Put $w=\sqrt{3a^2+2a_2a+a_1}$. Reading the computation in (i) backwards,
+both displayed equations hold, so $a+iw$ is a root with $a>0$.
+\end{proof}
+
+For the cubic at $C_\pm$ we have $a_2=\sigma+\beta+1$, $a_1=\beta(\sigma+\rho)$ and
+$a_0=2\sigma\beta(\rho-1)$, all positive for $\rho>1$, and dividing $a_0<a_2a_1$ by
+$\beta$ gives the condition in Theorem~\ref{thm:linear}(c). Since
+$(\sigma+\beta+1)(\sigma+\rho)-2\sigma(\rho-1)
+=\sigma(\sigma+\beta+3)-\rho(\sigma-\beta-1)$, the condition is $\rho<\rho_H$ when
+$\sigma>\beta+1$ and holds for all $\rho\ge 0$ otherwise. At $\rho=\rho_H$ we have
+$a_0=a_2a_1$ and $P(\lambda)=(\lambda+a_2)(\lambda^2+a_1)$. With $\sigma=10$ and
+$\beta=8/3$, $\rho_H=10\cdot(47/3)/(19/3)=470/19$.
+
+\section{The formalization}\label{sec:formal}
+
+\subsection{Design}
+
+The phase space is the product type $\R\times\R\times\R$ and the parameters form a
+structure with three real fields. No sign conditions are stored in the structure; each
+theorem carries the hypotheses it uses, which is how the weaker conditions in
+Theorems~\ref{thm:parabola} and~\ref{thm:origin} became visible.
+
+\begin{lstlisting}
+structure Params where
+  (*@$\sigma$@*) : (*@$\mathbb{R}$@*)
+  (*@$\rho$@*) : (*@$\mathbb{R}$@*)
+  (*@$\beta$@*) : (*@$\mathbb{R}$@*)
+
+def field (p : Params) (u : (*@$\mathbb{R}$@*) (*@$\times$@*) (*@$\mathbb{R}$@*) (*@$\times$@*) (*@$\mathbb{R}$@*)) : (*@$\mathbb{R}$@*) (*@$\times$@*) (*@$\mathbb{R}$@*) (*@$\times$@*) (*@$\mathbb{R}$@*) :=
+  (p.(*@$\sigma$@*) * (u.2.1 - u.1), u.1 * (p.(*@$\rho$@*) - u.2.2) - u.2.1, u.1 * u.2.1 - p.(*@$\beta$@*) * u.2.2)
+\end{lstlisting}
+
+Two notions of solution are used. A \emph{forward solution} is Mathlib's
+\lean{IsIntegralCurveOn} on $[0,\infty)$. The estimates and the uniqueness theorem are
+proved under a weaker hypothesis, \lean{SolvesOn p $\gamma$ T}: continuity on $[0,T]$ and a
+right derivative $F(\gamma(t))$ on $[0,T)$. Every integral curve satisfies it, so the
+estimates apply to the widest class of solutions that Mathlib's Gr\"onwall lemmas
+accept. The main theorem reads as follows in Lean.
+
+\begin{lstlisting}
+theorem lorenz_wellposed_dissipative (h(*@$\sigma$@*) : 0 < p.(*@$\sigma$@*)) (h(*@$\beta$@*) : 0 < p.(*@$\beta$@*)) (u(*@${}_0$@*) : State) :
+    (*@$\exists$@*) (*@$\gamma$@*) : (*@$\mathbb{R}$@*) (*@$\to$@*) State, (*@$\gamma$@*) 0 = u(*@${}_0$@*) (*@$\wedge$@*) ((*@$\forall$@*) t, 0 (*@$\le$@*) t (*@$\to$@*) HasDerivAt (*@$\gamma$@*) (field p ((*@$\gamma$@*) t)) t) (*@$\wedge$@*)
+      ((*@$\forall$@*) (*@$\gamma$@*)' : (*@$\mathbb{R}$@*) (*@$\to$@*) State, IsForwardSolution p (*@$\gamma$@*)' (*@$\to$@*) (*@$\gamma$@*)' 0 = u(*@${}_0$@*) (*@$\to$@*) EqOn (*@$\gamma$@*)' (*@$\gamma$@*) (Ici 0)) (*@$\wedge$@*)
+      (*@$\forall$@*) l : (*@$\mathbb{R}$@*), 0 < l (*@$\to$@*) l (*@$\le$@*) 1 (*@$\to$@*) l (*@$\le$@*) p.(*@$\sigma$@*) (*@$\to$@*) l < p.(*@$\beta$@*) (*@$\to$@*) (*@$\forall$@*) t, 0 (*@$\le$@*) t (*@$\to$@*)
+        V p ((*@$\gamma$@*) t) (*@$\le$@*)
+          absorbingLevel p l + (V p u(*@${}_0$@*) - absorbingLevel p l) * Real.exp (-(2 * l) * t)
+\end{lstlisting}
+
+The product type has a cost. Its norm is the maximum norm, so
+Theorem~\ref{thm:main}(d) is stated in a norm that few physicists would choose, and the
+constant $K$ is tied to it. Every other statement is expressed through $V$, $E$ or
+coordinates and is unaffected. We chose the product because coordinate projections and
+their derivatives come for free there. We did not try Mathlib's Euclidean space type,
+which is another possible representation.
+
+\subsection{Correspondence}
+
+Table~\ref{tab:files} lists the source files. Each statement in
+Section~\ref{sec:results} is followed by the names of the Lean theorems that prove it,
+and the repository's \lean{README} repeats this map with links.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+File & Content & Lines & Theorems\\
+\midrule
+\lean{Basic} & field, $V$, identity~\eqref{eq:identity}, optimality & 152 & 9\\
+\lean{Comparison} & Lemma~\ref{lem:comparison} & 85 & 2\\
+\lean{Dissipative} & estimates, absorbing ball, parabolic bound & 327 & 21\\
+\lean{Stability} & Theorem~\ref{thm:origin} & 141 & 8\\
+\lean{Equilibria} & Theorem~\ref{thm:equilibria} & 174 & 12\\
+\lean{Linearization} & Theorem~\ref{thm:linear}, Lemma~\ref{lem:rh} & 432 & 28\\
+\lean{Existence} & cut-off, Lemma~\ref{lem:uniform}, semiflow, main theorem & 420 & 28\\
+\midrule
+Total (with the 25-line root file) & 24 definitions & 1{,}756 & 108\\
+\bottomrule
+\end{tabular}
+\caption{Source files of the development (namespace \lean{Lorenz63}). Line counts include
+documentation comments.}
+\label{tab:files}
+\end{table}
+
+\subsection{Algebra and continuation}
+
+All of the polynomial algebra is discharged by Mathlib's decision procedures. The
+identity~\eqref{eq:identity} is proved by \lean{field\_simp} followed by \lean{ring},
+the inequalities by \lean{linarith} or \lean{nlinarith} with one or two product hints,
+and the complex identities in Lemma~\ref{lem:rh} by \lean{linear\_combination} with
+$i^2=-1$ supplied as a hypothesis. Once the statements were right these proofs needed
+no manual expansion.
+
+The analysis took more care. Mathlib's uniform-time lemma is stated for integral curves
+on manifolds, with derivatives valued in tangent spaces. On a vector space the tangent
+space at a point is the space itself, but Lean sees this only after unfolding a
+definition, and the three bridging lemmas need the elaborator option
+\lean{backward.isDefEq.respectTransparency false} to typecheck. Our first versions,
+which left the rewriting to the simplifier, did not typecheck at all. We state
+Lemma~\ref{lem:uniform} for an arbitrary Banach space so that it can be proposed for
+Mathlib, where it would spare others this step. The barrier argument of
+Step~3 replaced an earlier plan based on a first exit time; it is shorter on paper and
+much shorter in Lean because it never mentions a supremum.
+
+\subsection{Trusted base}
+
+The development contains no \lean{sorry}, no \lean{admit}, no added axiom and no use
+of \lean{native\_decide}. A file \lean{Audit.lean} asks Lean for the axioms behind 60
+theorems, including every theorem named in Sections~\ref{sec:results}
+and~\ref{sec:proofs}, and its
+compilation fails unless each answer is exactly \lean{propext}, \lean{Classical.choice}
+and \lean{Quot.sound}, the three axioms on which Mathlib itself rests. The semiflow
+$\Phi$ is defined with the axiom of choice from the existence theorem and is then
+characterized uniquely by Theorem~\ref{thm:main}(b). What a reader must still trust is
+the Lean kernel together with Mathlib's definitions of derivative and limit, and that
+the formal statements say what Section~\ref{sec:results} says they say. The second
+item is the one that deserves a human reading, and the statements are short enough to
+permit it.
+
+\section{Validation}\label{sec:validation}
+
+The formal build and axiom audit are supplemented by kernel replay. Symbolic
+recomputation and numerical tests use separate software implementations. They are
+checks independent of Lean, not external peer review.
+
+\paragraph{Kernel and replay.}
+The reproduced build on 4 December 2026 uses the pinned Lean 4.37.0-rc2 and Mathlib
+revision, with no errors or warnings under Mathlib's standard linter set and
+\lean{lake --wfail build}. The toolchain is a release candidate; this revision has not
+been rebuilt against a stable release. Each of the seven project modules was also
+replayed separately through \lean{leanchecker}, which checks its declarations with
+the kernel. This replay uses the imported libraries; it is not a reconstruction of
+the complete Lean toolchain and Mathlib from source. Build and replay records are
+included in the repository.
+
+\paragraph{Axiom audit.}
+The executable audit checks 60 named theorems, as described in Section~\ref{sec:formal}.
+
+\paragraph{Symbolic recomputation.}
+A SymPy script re-derives 17 identities without reference to the Lean code:
+\eqref{eq:identity}, \eqref{eq:lieV}, the optimality point, the derivatives of $E$ and
+$Q$, the Jacobian, its trace, the three characteristic determinants, the factorization
+at $\rho_H$, the two reductions in Lemma~\ref{lem:rh}, the exact Taylor expansion and
+the constants $23104/15$ and $470/19$. All 17 agree.
+
+\paragraph{Numerical test of the inequalities.}
+Formal proof makes numerical confirmation logically redundant, but a numerical test
+would expose a theorem whose statement is not the intended one. We integrated
+\eqref{eq:lorenz} for 400 random choices of $\sigma\in(0.2,20)$, $\beta\in(0.2,6)$,
+$\rho\in(-1,60)$ (every fourth sample with $\rho\in(-1,1)$) and initial states in
+$[-60,60]^3$ up to $t=20$, with an
+eighth-order Runge--Kutta method at relative tolerance $10^{-10}$, and evaluated the dissipation, parabolic and energy inequalities on a grid of
+4{,}001 time points per trajectory. These tests sample finite intervals and do not
+verify continuous-time inequalities numerically. The estimate~\eqref{eq:estimate}
+was tested at four admissible rates per trajectory (1{,}600 cases), the parabolic bound
+on the 375 samples with $\beta\le 2\sigma$, and the bound on $E$ on all 400, of which
+105 have $\rho<1$. The largest amount by which a computed left side exceeded the proved
+right side, relative to the size of the terms, was $2.2\times10^{-14}$
+for~\eqref{eq:estimate} and $4.0\times10^{-11}$ for the parabolic bound in the reproduced run.
+For these two bounds the reported residual is $(a-b)/(1+|a|+|b|)$ for an inequality
+$a\le b$. The energy check uses the unscaled log residual
+$\log E(t)-\log E(0)+\mu t$, whose maximum was zero; values with $E\le10^{-14}$
+are excluded as near the solver noise floor. The numerical pass thresholds are
+$10^{-6}$ for each relative residual and for the log residual. These thresholds are
+separate from the integrator tolerances and do not certify global integration error. Our first version compared $E(t)$ with $E(0)e^{-\mu t}$ directly
+and overflowed for $\rho$ far above $1$, where $\mu$ is large and negative. For 200
+random pairs
+$(\sigma,\beta)$ with $\sigma>\beta+1.2$, the numerically computed leading eigenvalue
+at $C_+$ had negative real part at $0.99\rho_H$, real part below $10^{-9}$ in modulus
+at $\rho_H$, and positive real part at $1.01\rho_H$, in all 200 cases. At Lorenz's
+values the leading pair at $C_\pm$ is $0.0940\pm10.19\,i$.
+
+A separate set of 12 deterministic cases tests negative $\rho$ outside the random
+sampling range, $\rho=-\sigma$, small positive parameters, $\rho=1$,
+$\beta=2\sigma$, $\sigma=\beta+1$, and zero and negative-axis initial states. All
+checks pass at the stated comparison threshold on 3{,}001 grid points up to $t=6$.
+The negative-axis case also checks the finite-time counterexample discussed in
+Section~\ref{sec:discussion}. Tested Python package versions and complete residuals
+are recorded with the validation scripts.
+
+Figure~\ref{fig:bound} shows~\eqref{eq:estimate} against a computed trajectory, and
+Figure~\ref{fig:local} shows the two proved localization surfaces around the attractor.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_bound.pdf}
+\caption{$V$ along a computed trajectory from $(60,-80,150)$ at $\sigma=10$,
+$\rho=28$, $\beta=8/3$, and the bound of Corollary~\ref{cor:absorb}. The envelope approaches $C_1$ from above, while the computed trajectory crosses
+that level. Every fixed threshold above $C_1$ is reached by the envelope in finite
+time. This illustrates the difference between the limiting bound and its finite-time
+absorbing enlargements.}
+\label{fig:bound}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/fig_localization.pdf}
+\caption{Projection on the $(x,z)$ plane of a computed trajectory after discarding an initial transient,
+with the projected boundary of the invariant limiting ball $V\le23104/15$ and
+the parabolic cylinder $z=x^2/20$. Theorems~\ref{thm:main} and~\ref{thm:parabola}
+give asymptotic bounds for arbitrary initial states. Forward invariance above the
+parabola additionally requires the initial state to lie above it.}
+\label{fig:local}
+\end{figure}
+
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Use.}
+A proved invariant region is a test that needs no reference solution. The exact solution satisfies~\eqref{eq:estimate}. A numerical integrator or
+learned emulator can be checked against this envelope, with a separately justified
+allowance for numerical or approximation error. A violation beyond that allowance
+identifies inconsistency with the bound; agreement alone does not establish trajectory
+accuracy. This is the role that trapping regions play for Galerkin models of fluid
+flow~\cite{schlegelnoack2015} and for data-driven models constrained to be
+bounded~\cite{kaptanoglu2021}. A related extension could start with an energy-preserving quadratic term, a
+coercive energy and a bound on the remaining terms. The comparison lemma and cut-off
+construction would then need to be instantiated for that field. The Lorenz 1996
+model, energy-preserving Galerkin truncations and the pendulum are possible targets;
+none is formalized in this development.
+
+\paragraph{Limits of the method.}
+A machine-checked proof can be a proof of the wrong statement. If a definition does not
+capture the intended object, the theorem about it is correct and of no use, and no
+kernel will notice. The symbolic and numerical tests of Section~\ref{sec:validation}
+exist to catch that failure. They would not catch a statement that is true, agrees
+with the numerics, and is still weaker than what Section~\ref{sec:results} says in
+words. Only reading the Lean statements against that section does.
+
+\paragraph{What is not proved.}
+The development says nothing about chaos. It does not prove that a strange attractor
+exists, which is Tucker's theorem~\cite{tucker2002}, nor any property of the attractor
+beyond its confinement to the regions above. The global existence and dissipation theorems include $\rho=1$. The nonlinear
+long-time stability of the origin at that value is outside the formalized stability
+result. The
+stability results for $C_\pm$ are linear: they locate eigenvalues and do not prove
+nonlinear asymptotic stability or establish the nonlinear Hopf bifurcation. Its classical analysis requires
+additional nonlinear information~\cite{sparrow1982}. The Lipschitz constant in Theorem~\ref{thm:main}(d) is
+obtained from compactness and is not explicit.
+
+\paragraph{Asymptotic localization and finite entry.}
+Giacomini and Neukirch~\cite{giacomini1997}, Section~4, discuss Sparrow's eventual-entry
+question for $z\ge0$ and the range $\beta\le\sigma+1$. A literal assertion for every
+initial state needs an exclusion: the explicit axis solution
+$(0,0,z_0e^{-\beta t})$ with $z_0<0$ remains below zero at every finite time, since
+$e^{-\beta t}>0$. It approaches zero when $\beta>0$. Theorem~\ref{thm:parabola}
+therefore states the asymptotic conclusion precisely: for $0<\beta\le2\sigma$, every
+forward solution eventually lies above each plane $z=-\varepsilon$ with
+$\varepsilon>0$. Extending this all-initial-state asymptotic bound to
+$\beta>2\sigma$ is outside the present development.
+
+\section*{Use of AI}
+
+Claude (Anthropic, model Claude Fable 5.2) was used in this work as a coding assistant,
+including for the Lean proofs and the validation scripts, and as a collaborator on the
+development of the proofs. ChatGPT (OpenAI) assisted with a subsequent source
+review, reproducibility checks and revision of the exposition. The author is
+responsible for the content of this paper.
+
+\section*{Code availability}
+
+The Lean sources, the audit file, the validation scripts with their outputs, and the
+source of this paper are available under the Apache~2.0 licence at
+\begin{center}
+\url{https://github.com/adriandunkley/lorenz63-lean}
+\end{center}
+The toolchain and the Mathlib revision are pinned in the repository, and continuous
+integration rebuilds the proofs and reruns the validation on every commit.
+
+\section*{Acknowledgements}
+
+This work depends on the Lean~4 system and on Mathlib, in particular on its
+formalization of the Picard--Lindel\"of theorem, Gr\"onwall's inequality and integral
+curves. The open task list of the Physlib project pointed to the missing global
+existence step.
+

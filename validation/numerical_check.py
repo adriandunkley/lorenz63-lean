@@ -1,10 +1,10 @@
-"""Independent numerical test of the theorems proved in Lean.
+"""Numerical consistency checks for selected Lorenz63 conclusions.
 
 The Lean proofs are exact; this script is a separate sanity test. It integrates the Lorenz
 system for randomly drawn parameters and initial states and measures, along each computed
-trajectory, the largest violation of every inequality proved in the formal development.
-A positive violation larger than the integration tolerance would indicate a mis-stated
-theorem. It also writes the two figures used in the paper.
+trajectory, residuals for the dissipation, parabolic and energy inequalities.
+A residual above the separate comparison threshold indicates a failed consistency
+check. Solver tolerances alone do not bound global integration error. It also writes the two figures used in the paper.
 
 Run:  python3 validation/numerical_check.py
 Outputs: validation/results.json, paper/figures/fig_bound.pdf, paper/figures/fig_localization.pdf
@@ -25,7 +25,9 @@ N_TRAJ = 400           # number of random (parameters, initial state) samples
 T_END = 20.0           # integration horizon
 N_GRID = 4001          # output grid per trajectory
 RTOL, ATOL = 1e-10, 1e-12
-REL_TOL = 1e-6         # relative tolerance when reporting a violation
+REL_TOL = 1e-6         # threshold for scaled V and parabolic residuals
+ENERGY_LOG_TOL = 1e-6  # threshold for the unscaled log-energy residual
+ENERGY_NOISE_FLOOR = 1e-14
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # --------------------------------------------------------------------------------------
 
@@ -90,7 +92,7 @@ for k in range(N_TRAJ):
     if -1.0 <= r:
         E = x**2 / s + y**2 + z**2
         mu = min(s * (1 - r), 1 - r, 2 * b)
-        mask = E > 1e-14
+        mask = E > ENERGY_NOISE_FLOOR
         viol = float(np.max(np.log(E[mask]) - (np.log(E[0]) - mu * t[mask])))
         worst["energy"] = max(worst["energy"], viol)
         counts["energy"] += 1
@@ -124,10 +126,15 @@ origin_ok = all(
 )
 
 results = {
-    "seed": SEED, "n_trajectories": N_TRAJ, "t_end": T_END, "rtol": RTOL, "atol": ATOL,
+    "seed": SEED, "n_trajectories": N_TRAJ, "t_end": T_END, "n_grid": N_GRID,
+    "rtol": RTOL, "atol": ATOL, "comparison_tolerance": REL_TOL,
+    "energy_log_tolerance": ENERGY_LOG_TOL, "energy_noise_floor": ENERGY_NOISE_FLOOR,
     "inequalities_tested": counts,
-    "largest_relative_violation": worst,
-    "all_inequalities_hold_within_tolerance": bool(all(v <= REL_TOL for v in worst.values())),
+    "largest_relative_violation": {k: worst[k] for k in ("V_bound", "parabola")},
+    "largest_log_energy_violation": worst["energy"],
+    "all_inequalities_hold_within_tolerance": bool(
+        worst["V_bound"] <= REL_TOL and worst["parabola"] <= REL_TOL
+        and worst["energy"] <= ENERGY_LOG_TOL),
     "hopf_samples": int(len(hopf)),
     "hopf_stable_below": int(hopf[:, 0].sum()),
     "hopf_imaginary_at_threshold": int(hopf[:, 1].sum()),
@@ -139,8 +146,12 @@ results = {
     "classical_absorbing_level": absorbing_level(s, r, b, 1.0),
     "classical_absorbing_radius": float(np.sqrt(absorbing_level(s, r, b, 1.0))),
 }
+results["all_checks_passed"] = bool(
+    results["all_inequalities_hold_within_tolerance"] and hopf.all() and origin_ok)
 (ROOT / "validation" / "results.json").write_text(json.dumps(results, indent=2))
 print(json.dumps(results, indent=2))
+if not results["all_checks_passed"]:
+    raise SystemExit("Numerical consistency check failed; see validation/results.json")
 
 # ------------------------------------------------------------------------------- figures
 plt.rcParams.update({
@@ -179,7 +190,7 @@ R = np.sqrt(C1)
 xs = np.linspace(-R, R, 400)
 fig, ax = plt.subplots(figsize=(5.0, 4.6))
 ax.plot(R * np.cos(th), 38 + R * np.sin(th), color=ORANGE, lw=2, ls=(0, (5, 2)),
-        label=r"Boundary of the absorbing ball $V \leq C_1$")
+        label=r"Projected limiting bound $V \leq C_1$")
 ax.plot(xs, xs**2 / (2 * s), color=AQUA, lw=2, ls=(0, (1, 1.5)),
         label=r"Parabolic cylinder $z = x^2/(2\sigma)$")
 ax.plot(x[keep], z[keep], color=BLUE, lw=0.5, label="Computed trajectory")

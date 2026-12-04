@@ -1,0 +1,19 @@
+[PASS] lieV_eq
+[PASS] lieV_identity
+[PASS] witness: V = C_1
+[PASS] witness: lieV = 0
+[PASS] energy derivative
+[PASS] parabola derivative
+[PASS] trace_jacobian
+[PASS] charDet_eq
+[PASS] charDet_zero
+[PASS] charDet_eqPlus
+[PASS] charDet_eqMinus
+[PASS] cubic_hopf
+[PASS] hopfThreshold_classical
+[PASS] absorbingLevel_classical
+[PASS] cubic: imaginary part
+[PASS] cubic: real part on w^2 = 3a^2 + 2 a2 a + a1
+[PASS] field_add
+
+17/17 symbolic checks passed

@@ -1,0 +1,17 @@
+✔ [18355/18356] Built Lorenz63.Basic (14s)
+Build completed successfully (18356 jobs).
+✔ [18355/18356] Built Lorenz63.Comparison (11s)
+Build completed successfully (18356 jobs).
+✔ [18359/18360] Built Lorenz63.Dissipative (17s)
+Build completed successfully (18360 jobs).
+✔ [18361/18362] Built Lorenz63.Stability (18s)
+Build completed successfully (18362 jobs).
+✔ [18361/18362] Built Lorenz63.Equilibria (17s)
+Build completed successfully (18362 jobs).
+✔ [18363/18364] Built Lorenz63.Linearization (21s)
+Build completed successfully (18364 jobs).
+✔ [18361/18362] Built Lorenz63.Existence (18s)
+Build completed successfully (18362 jobs).
+✔ [18370/18375] Built Lorenz63 (30s)
+✔ [18373/18375] Built Audit (233s)
+Build completed successfully (18375 jobs).

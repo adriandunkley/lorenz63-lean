@@ -1,4 +1,4 @@
-"""Independent symbolic check of every algebraic identity used in the Lean development.
+"""Independent symbolic check of 17 main identities in the Lean development.
 
 This script does not use Lean. It re-derives the identities with SymPy so that the
 formal statements can be compared against an independent computer algebra system.

@@ -8,8 +8,9 @@ For the Lorenz system
     x' = σ (y - x),   y' = x (ρ - z) - y,   z' = x y - β z
 
 with `σ, β > 0` and any real `ρ`, the development proves that every initial state has a
-unique solution for all forward time, that every trajectory is drawn into an explicit ball at
-an explicit exponential rate, and that steady convection loses stability at
+unique solution for all forward time and an explicit exponential bound on every trajectory.
+Every strictly larger sublevel set absorbs bounded initial sets in finite time. For `ρ > 1`
+and `σ > β + 1`, the convective equilibria lose linear stability at
 `ρ_H = σ (σ + β + 3) / (σ - β - 1)`, which is `470/19` for Lorenz's parameter values.
 
 There are 108 theorems in 1,756 lines. Nothing is left unproved (`sorry` does not occur),
@@ -69,8 +70,8 @@ All names live in the namespace `Lorenz63`.
 
 ## What is not proved
 
-Nothing here concerns chaos or the existence of the strange attractor (Tucker, 2002). The
-case `ρ = 1` is not covered. The stability statements for `C±` are linear. See Section 6 of
+Nothing here concerns chaos or the existence of the strange attractor (Tucker, 2002). Global existence and dissipation include `ρ = 1`; nonlinear long-time stability at that
+value is outside the formalized stability result. The stability statements for `C±` are linear. See Section 6 of
 the paper.
 
 ## Build and check
@@ -100,12 +101,16 @@ done
 These do not use Lean. They exist to catch a theorem whose statement is not the intended one.
 
 ```bash
-pip install -r validation/requirements.txt
+pip install -r validation/requirements-lock.txt
 python validation/symbolic_check.py    # 17 identities re-derived with SymPy
-python validation/numerical_check.py   # 400 random trajectories; writes results.json and figures
+python validation/numerical_check.py   # 400 random trajectories; fails if a check fails
+python validation/edge_cases.py        # negative rho and limiting parameter cases
 ```
 
-`validation/results.json` holds the output of the last run.
+`validation/results.json` holds the seeded-run output. The numerical comparison threshold
+is `1e-6`, separate from the solver tolerances. Energy residuals are measured in logarithms.
+See [`review/README.md`](review/README.md) for the executed checks, scientific corrections
+and the before-and-after editorial audit. The original v5 package remains in Git history.
 
 ## Layout
 
@@ -128,6 +133,8 @@ Claude (Anthropic, model Claude Fable 5.2) was used in this work as a coding ass
 including for the Lean proofs and the validation scripts, and as a collaborator on the
 development of the proofs. Correctness of the theorems does not depend on the AI system: every
 proof is checked by the Lean kernel, and the checks above can be rerun by anyone.
+ChatGPT (OpenAI) assisted with the subsequent review, reproducibility checks and exposition.
+Adrian Dunkley is the sole named author and the repository's maintainer.
 
 ## Citation
 

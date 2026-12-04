@@ -1,0 +1,191 @@
+{
+  "n_cases": 12,
+  "t_end": 6,
+  "n_grid": 3001,
+  "comparison_tolerance": 1e-06,
+  "all_checks_passed": true,
+  "cases": [
+    {
+      "name": "negative_rho",
+      "sigma": 0.25,
+      "rho": -20.0,
+      "beta": 0.1,
+      "initial": [
+        1.0,
+        -2.0,
+        3.0
+      ],
+      "rate": 0.05,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0
+    },
+    {
+      "name": "zero_shift",
+      "sigma": 10.0,
+      "rho": -10.0,
+      "beta": 2.6666666666666665,
+      "initial": [
+        1.0,
+        2.0,
+        -3.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0
+    },
+    {
+      "name": "small_positive_parameters",
+      "sigma": 0.05,
+      "rho": -3.0,
+      "beta": 0.01,
+      "initial": [
+        2.0,
+        -1.0,
+        1.0
+      ],
+      "rate": 0.005,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0
+    },
+    {
+      "name": "rho_one",
+      "sigma": 10.0,
+      "rho": 1.0,
+      "beta": 2.6666666666666665,
+      "initial": [
+        2.0,
+        -1.0,
+        -4.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0,
+      "energy_log_residual": 0.0
+    },
+    {
+      "name": "parabolic_boundary_beta",
+      "sigma": 2.0,
+      "rho": 8.0,
+      "beta": 4.0,
+      "initial": [
+        1.0,
+        2.0,
+        -1.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 1.5728017257888676e-09,
+      "energy_log_residual": 0.0,
+      "leading_eigenvalue_real_part": -1.4999999999999996
+    },
+    {
+      "name": "beta_two",
+      "sigma": 1.0,
+      "rho": 2.0,
+      "beta": 2.0,
+      "initial": [
+        0.0,
+        -2.0,
+        1.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 1.6847700311339292e-10,
+      "energy_log_residual": 0.0,
+      "leading_eigenvalue_real_part": -1.0
+    },
+    {
+      "name": "sigma_equals_beta_plus_one",
+      "sigma": 3.0,
+      "rho": 28.0,
+      "beta": 2.0,
+      "initial": [
+        2.0,
+        1.0,
+        0.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0,
+      "energy_log_residual": 0.0,
+      "leading_eigenvalue_real_part": -0.26083527815468477
+    },
+    {
+      "name": "sigma_below_beta_plus_one",
+      "sigma": 1.0,
+      "rho": 28.0,
+      "beta": 2.0,
+      "initial": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 1.4177160705564403e-09,
+      "energy_log_residual": 0.0,
+      "leading_eigenvalue_real_part": -1.0
+    },
+    {
+      "name": "negative_axis",
+      "sigma": 10.0,
+      "rho": 28.0,
+      "beta": 2.6666666666666665,
+      "initial": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 4.385139292660884e-11,
+      "energy_log_residual": 0.0,
+      "negative_axis_remains_negative_on_grid": true
+    },
+    {
+      "name": "zero_initial_state",
+      "sigma": 10.0,
+      "rho": 28.0,
+      "beta": 2.6666666666666665,
+      "initial": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rate": 1.0,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0,
+      "zero_equilibrium_preserved": true
+    },
+    {
+      "name": "beta_below_one",
+      "sigma": 2.0,
+      "rho": 5.0,
+      "beta": 0.2,
+      "initial": [
+        -3.0,
+        2.0,
+        -1.0
+      ],
+      "rate": 0.1,
+      "V_relative_residual": 0.0,
+      "parabola_relative_residual": 0.0,
+      "energy_log_residual": 0.0
+    },
+    {
+      "name": "sigma_below_one",
+      "sigma": 0.1,
+      "rho": 28.0,
+      "beta": 3.0,
+      "initial": [
+        1.0,
+        -1.0,
+        -2.0
+      ],
+      "rate": 0.1,
+      "V_relative_residual": -6.256774153372885e-17,
+      "energy_log_residual": 0.0,
+      "leading_eigenvalue_real_part": -0.19391314206276308
+    }
+  ]
+}

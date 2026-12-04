@@ -1,0 +1,79 @@
+{
+  "source_drive_folder": "https://drive.google.com/drive/folders/1_qnJZIhBNkCWdXY6QX_-etK8vezLo4yO",
+  "archives": [
+    {
+      "name": "lorenz63-lean-v5.zip",
+      "sha256": "5158c00f41c9b86777d5a0c63421184c0a8c45b8d13377797fbe473ecf50a3ac"
+    },
+    {
+      "name": "lorenz63-arxiv-source-v5.tar.gz",
+      "sha256": "04b9e960a751a1f1d6ea0757ad593adc1cf52b2164e6382a24d68df4c0e3b18a"
+    }
+  ],
+  "formal_files": [
+    {
+      "path": "Audit.lean",
+      "sha256": "e5835024ff5f7a0e52348517f10fa77d0ec7463111cea55e05e3610e7eb6510f",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Basic.lean",
+      "sha256": "010b3751c718a5844e6b38246cfd201e539675919c02a89a5a3db594b3a97500",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Comparison.lean",
+      "sha256": "ba02cb1093b4bd6c47c78de3804fcac1f2b328703b89d5f7f6cbd2d21a46a4c1",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Dissipative.lean",
+      "sha256": "3b5471a7ab378436709b3f8821f32ff2e8305bc1a6da07211227ae3f92ad5894",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Equilibria.lean",
+      "sha256": "3a3034d50cc45d79fe7cf2a7d04a1e997fd1c97ff1734ff7dc161b4d99a4a465",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Existence.lean",
+      "sha256": "5d1898ffc699a73af15acf1b9a25788f4076b0c8c4c61b161fcde93e67a76776",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Linearization.lean",
+      "sha256": "0cbafff7cec978f7405226e2286816e22f47f7e1ef562b11635402af3c06f695",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63/Stability.lean",
+      "sha256": "020e4201aa7ef5f90c5ed15c4a4bb7b7bafb96e8c9719a41e2faa668e2ac8cad",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "Lorenz63.lean",
+      "sha256": "62ac55ddce211590188754d138b6e7f758d959b21248893daed342525e4b5c33",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "lake-manifest.json",
+      "sha256": "c104ae41c0f13e448be43fffd4ae5546c0ddae72f0452065bf700b43a86ccbe9",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "lakefile.toml",
+      "sha256": "ac6c27aa392b5d628b164edb8c9f74e007fe6098f5b95eab8fd5e923da64881e",
+      "unchanged_from_v5": true
+    },
+    {
+      "path": "lean-toolchain",
+      "sha256": "dd887f346b2068798cec33dc94cd7c82c7c461a4e01f57dcc353f35f8a565c24",
+      "unchanged_from_v5": true
+    }
+  ],
+  "all_formal_files_unchanged": true,
+  "theorem_declarations": 108,
+  "axiom_audit_entries": 60,
+  "python": "3.12.16"
+}

@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0",
+  "rubric_version": "HG2-1.0",
+  "document_id": "Lorenz63 manuscript v5 to reviewed v6",
+  "genre": "Theoretical mathematics and formal verification manuscript",
+  "scope": "Raw UTF-8 source from title through acknowledgements, excluding bibliography; identical slicing and whitespace rule at both stages. Mathematical notation and displayed code are retained but reviewed for fidelity rather than stylistic penalties. All six main sections, title, abstract, captions and declarations reviewed.",
+  "reviewed_at": "2026-12-04T08:00:02.528851+00:00",
+  "source_url": "https://github.com/adriandunkley/lorenz63-lean",
+  "baseline": {
+    "path": "baseline-v5.txt",
+    "sha256": "589ff19347c11caa8d63041e23b630ff6f53a69d7c0999fb450031bcb40f2bfb",
+    "reviewer": "ChatGPT internal editorial review, not an authorship detector",
+    "semantic_review_complete": true,
+    "score": 25,
+    "categories": [
+      {
+        "id": "repetition",
+        "severity": 1,
+        "review_note": "The abstract, trusted-base section, validation and AI disclosure repeat the trust distinction; retain the required disclosure and consolidate explanatory repetitions.",
+        "evidence": [
+          {
+            "quote": "The proofs were developed with an AI system; their correctness\nrests on the Lean kernel.",
+            "start_line": 33,
+            "reason": "The abstract, trusted-base section, validation and AI disclosure repeat the trust distinction; retain the required disclosure and consolidate explanatory repetitions."
+          }
+        ]
+      },
+      {
+        "id": "template",
+        "severity": 0,
+        "review_note": "The theorem/proof/formalization sequence and four-step continuation construction serve a mathematical argument; no empty repeated grid was found.",
+        "evidence": []
+      },
+      {
+        "id": "generic",
+        "severity": 2,
+        "review_note": "Universal wording ignores equilibrium and invariant-axis solutions; the abstract also claims routine use and near-absence of re-derivation without evidence.",
+        "evidence": [
+          {
+            "quote": "the solutions never\nsettle down and never repeat.",
+            "start_line": 49,
+            "reason": "Universal wording ignores equilibrium and invariant-axis solutions; the abstract also claims routine use and near-absence of re-derivation without evidence."
+          }
+        ]
+      },
+      {
+        "id": "friction",
+        "severity": 2,
+        "review_note": "The abstract omits sigma > beta + 1 and rho > 1; radius and finite-entry descriptions elsewhere omit material qualifications.",
+        "evidence": [
+          {
+            "quote": "places the loss of stability of the convective states at\n$\\rho_H=\\sigma(\\sigma+\\beta+3)/(\\sigma-\\beta-1)$, with stability below, a purely",
+            "start_line": 29,
+            "reason": "The abstract omits sigma > beta + 1 and rho > 1; radius and finite-entry descriptions elsewhere omit material qualifications."
+          },
+          {
+            "quote": "Sparrow conjectured that all trajectories eventually\nenter $z\\ge 0$ for all parameter values and proved it for $\\beta\\le\\sigma+1$.",
+            "start_line": 661,
+            "reason": "The literal finite-entry claim conflicts with the paper's own invariant-axis solution when z0 < 0. Attribution does not resolve the missing trajectory exclusion."
+          }
+        ]
+      },
+      {
+        "id": "conclusion",
+        "severity": 0,
+        "review_note": "The discussion ends with a specific unsolved parameter-range question, followed by required disclosures and source information; no promotional recap was found.",
+        "evidence": []
+      },
+      {
+        "id": "judgment",
+        "severity": 1,
+        "review_note": "The aside and unmeasured historical claims add commentary without advancing the target selection argument.",
+        "evidence": [
+          {
+            "quote": "The famous open\nproblems were set aside at once: a proof assistant checks proofs and does not supply\nthem, and nobody has a proof of Navier--Stokes regularity to check.",
+            "start_line": 100,
+            "reason": "The aside and unmeasured historical claims add commentary without advancing the target selection argument."
+          }
+        ]
+      }
+    ]
+  },
+  "revision": {
+    "path": "revision-v6.txt",
+    "sha256": "202dcc939371156e109cf4d06eb5d81f52cf7b38ecb8ea1aa5f380884cc83819",
+    "reviewer": "ChatGPT internal editorial review of exact revision; not an authorship detector",
+    "semantic_review_complete": true,
+    "score": 5,
+    "categories": [
+      {
+        "id": "repetition",
+        "severity": 1,
+        "review_note": "An isolated mild repetition remains in the limitations paragraph: its opening scope sentence repeats the specific exclusion that immediately follows. It does not obscure the mathematical statement.",
+        "evidence": [
+          {
+            "quote": "The development says nothing about chaos. It does not prove that a strange attractor",
+            "start_line": 672,
+            "reason": "The opening sentence repeats part of the next sentence in this one paragraph."
+          }
+        ]
+      },
+      {
+        "id": "template",
+        "severity": 0,
+        "review_note": "The theorem/proof/formalization structure serves the argument; the numbered continuation steps carry separate proof obligations and no empty scaffold was found.",
+        "evidence": []
+      },
+      {
+        "id": "generic",
+        "severity": 0,
+        "review_note": "Universal trajectory and priority assertions were replaced by bounded comparisons. The future-transfer discussion identifies untested targets and the required energy estimate.",
+        "evidence": []
+      },
+      {
+        "id": "friction",
+        "severity": 0,
+        "review_note": "The revised abstract states the spectral parameter restrictions. The paper separates finite entry from an asymptotic bound, names the norm, states the parabolic initial condition, and distinguishes numerical residual thresholds from solver tolerances.",
+        "evidence": []
+      },
+      {
+        "id": "conclusion",
+        "severity": 0,
+        "review_note": "The final discussion ends with a concrete asymptotic parameter extension and the counterexample that motivates its precise scope; it makes no unsupported claim of completion or priority.",
+        "evidence": []
+      },
+      {
+        "id": "judgment",
+        "severity": 0,
+        "review_note": "The revision supplies the explicit negative-axis counterexample, identifies the existing Mathlib continuation theorem, and compares identified formal work with the present global parameter result.",
+        "evidence": []
+      }
+    ]
+  },
+  "preservation": {
+    "semantic_review_complete": true,
+    "checked_fields": [
+      "claims",
+      "numbers",
+      "dates",
+      "quotations",
+      "citations",
+      "intent"
+    ],
+    "review_note": "Compared complete manuscript versions, theorem mappings, equation bodies, citation keys and all proof-source hashes. Scientific reporting corrections are recorded separately below. Actual Lean code is unchanged; displayed listing escapes preserve glyphs in the PDF.",
+    "approved_changes": [
+      {
+        "id": "L01",
+        "correction": "Restored spectral and parabolic assumptions in summaries.",
+        "evidence": "Lorenz63/Linearization.lean and Lorenz63/Dissipative.lean theorem statements."
+      },
+      {
+        "id": "L02-L04",
+        "correction": "Distinguished asymptotic levels from finite entry; corrected radius signs and negative-axis discussion.",
+        "evidence": "exists_absorbing_time requires epsilon > 0; absorbingLevel uses (rho + sigma)^2; isForwardSolution_axis and positivity of exp."
+      },
+      {
+        "id": "L05-L06",
+        "correction": "Separated numerical residual definitions and failure thresholds; reported the reproduced parabolic residual of about 4.0e-11, replacing the original 5.8e-11 result.",
+        "evidence": "validation/results.json, numerical_check.py and the preserved original v5 run."
+      },
+      {
+        "id": "L08-L12",
+        "correction": "Corrected rho=1 coverage, narrowed priority and emulator claims, and attributed the existing continuation theorem.",
+        "evidence": "Formal theorem hypotheses and primary references identified in review/README.md."
+      },
+      {
+        "id": "L14",
+        "correction": "Added PDF author metadata and subsequent ChatGPT review disclosure; retained Adrian as sole author and retained the original Claude statement.",
+        "evidence": "Original authorship and AI-use sections, plus the work performed in this review."
+      },
+      {
+        "id": "R01",
+        "correction": "Encoded Greek and logical symbols with LaTeX escapes inside the two displayed Lean excerpts so the PDF retains their glyphs under the available engine.",
+        "evidence": "Visual inspection of page 7 and missing-character diagnostics; all actual .lean files remain identical."
+      },
+      {
+        "id": "V01",
+        "correction": "Added 12 documented boundary-case tests and current build details.",
+        "evidence": "validation/edge-results.json and executed validation records."
+      }
+    ],
+    "unresolved_issues": []
+  }
+}

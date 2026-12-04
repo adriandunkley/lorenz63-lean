@@ -1,0 +1,33 @@
+{
+  "checked_at": "2026-12-04T08:09:55.601193+00:00",
+  "modules": [
+    {
+      "module": "Lorenz63.Basic",
+      "exit_code": 0
+    },
+    {
+      "module": "Lorenz63.Comparison",
+      "exit_code": 0
+    },
+    {
+      "module": "Lorenz63.Dissipative",
+      "exit_code": 0
+    },
+    {
+      "module": "Lorenz63.Stability",
+      "exit_code": 0
+    },
+    {
+      "module": "Lorenz63.Equilibria",
+      "exit_code": 0
+    },
+    {
+      "module": "Lorenz63.Linearization",
+      "exit_code": 0
+    },
+    {
+      "module": "Lorenz63.Existence",
+      "exit_code": 0
+    }
+  ]
+}
